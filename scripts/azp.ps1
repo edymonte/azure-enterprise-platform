@@ -165,6 +165,7 @@ use_azuread_auth     = true
     alert_email                  = $s.alertEmail
     operator_ip_ranges           = @($s.operatorIpRanges)
     github_repository            = $s.githubRepository
+    github_subject_prefix        = [string]$s.githubSubjectPrefix
     state_resource_group_name    = $o.state_resource_group_name.value
     state_storage_account_name   = $o.state_storage_account_name.value
     dns_zone_name                = $o.dns_zone_name.value
