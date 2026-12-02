@@ -21,6 +21,17 @@ variable "github_repository" {
   default     = "edymonte/azure-enterprise-platform"
 }
 
+variable "github_subject_prefix" {
+  description = <<-EOT
+    Prefix of the OIDC subject GitHub presents. Repositories with immutable subjects
+    (see: gh api repos/OWNER/REPO/actions/oidc/customization/sub) use
+    "repo:OWNER@OWNER_ID/REPO@REPO_ID". Empty = the classic "repo:OWNER/REPO".
+  EOT
+  type        = string
+  default     = ""
+  nullable    = false
+}
+
 variable "ado_federated_issuer" {
   description = "Issuer shown by the Azure DevOps service connection (manual WIF mode)."
   type        = string
