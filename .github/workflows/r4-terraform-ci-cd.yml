@@ -1,0 +1,177 @@
+name: r4-terraform-ci-cd
+
+# Plan -> saved plan -> gated apply, one layer at a time.
+#   pull_request      : read-only plan of the layers (OIDC subject: pull_request)
+#   workflow_dispatch : plan ONE layer on main; with apply=true the exact same
+#                       plan file is applied by a second job that waits for the
+#                       reviewers configured on the 'lab' environment.
+# The plan job has no environment, so planning never waits for an approval.
+# Only the apply job uses 'lab' (OIDC subject: environment:lab).
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/r4-terraform-ci-cd.yml'
+
+  workflow_dispatch:
+    inputs:
+      layer:
+        description: 'Terraform layer'
+        required: true
+        type: choice
+        options:
+          - 10-foundation
+          - 20-governance
+          - 30-data
+          - 40-aks
+          - 50-edge
+          - 60-observability
+      apply:
+        description: 'Apply the saved plan after approval?'
+        required: true
+        type: boolean
+        default: false
+
+run-name: "r4 ${{ inputs.layer || 'pull request' }} | apply=${{ inputs.apply || false }} | #${{ github.run_number }}"
+
+permissions:
+  contents: read
+  id-token: write
+
+# One run at a time per state file (dispatch). Pull request runs never share a group.
+concurrency:
+  group: tfstate-${{ inputs.layer || format('pr-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: 'true'
+  ARM_USE_OIDC: 'true'
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  plan:
+    name: plan ${{ matrix.layer }}
+    # Skip forks (no OIDC token) and manual runs from a branch other than main
+    # (the OIDC subject for other branches is not trusted).
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: ${{ github.event_name == 'pull_request' && fromJSON('["10-foundation","20-governance","30-data","40-aks"]') || fromJSON(format('["{0}"]', inputs.layer)) }}
+    env:
+      TF_DIR: infra/terraform/${{ matrix.layer }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.12.2
+
+      - name: Verify layer directory
+        run: test -d "$TF_DIR" || { echo "::error::$TF_DIR not found"; exit 1; }
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive "$TF_DIR"
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Runtime configuration (backend and shared variables)
+        env:
+          TF_STATE_RG: ${{ vars.TF_STATE_RG }}
+          TF_STATE_SA: ${{ vars.TF_STATE_SA }}
+          ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          OPERATOR_IP_RANGES: ${{ vars.OPERATOR_IP_RANGES }}
+          NAME_SUFFIX: ${{ vars.NAME_SUFFIX }}
+        run: ./scripts/ci-write-runtime.sh
+
+      - name: Terraform init
+        working-directory: ${{ env.TF_DIR }}
+        run: >-
+          terraform init -input=false
+          -backend-config=../../../.runtime/backend.hcl
+          -backend-config="key=${{ matrix.layer }}.tfstate"
+
+      - name: Terraform validate
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform validate -no-color
+
+      - name: Terraform plan
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          # Pull requests: read-only, no state lock. Manual run: lock, because the plan may be applied.
+          LOCK="-lock=false"
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && LOCK="-lock-timeout=5m"
+          terraform plan -input=false $LOCK -no-color \
+            -var-file=../../../.runtime/common.tfvars.json -out=tfplan
+          {
+            echo "### Plan: ${{ matrix.layer }}"
+            echo "Commit: \`${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The plan file can contain sensitive values: short retention, private repo artifact.
+      - name: Upload saved plan
+        if: github.event_name == 'workflow_dispatch' && inputs.apply
+        uses: actions/upload-artifact@v7
+        with:
+          name: tfplan-${{ matrix.layer }}
+          path: ${{ env.TF_DIR }}/tfplan
+          if-no-files-found: error
+          retention-days: 1
+
+  apply:
+    name: apply ${{ inputs.layer }}
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.apply
+    runs-on: ubuntu-latest
+    # Required reviewers are configured on this environment (Settings > Environments > lab).
+    environment: lab
+    env:
+      TF_DIR: infra/terraform/${{ inputs.layer }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.12.2
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Runtime configuration (backend only is needed; same script as the plan job)
+        env:
+          TF_STATE_RG: ${{ vars.TF_STATE_RG }}
+          TF_STATE_SA: ${{ vars.TF_STATE_SA }}
+          ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          OPERATOR_IP_RANGES: ${{ vars.OPERATOR_IP_RANGES }}
+          NAME_SUFFIX: ${{ vars.NAME_SUFFIX }}
+        run: ./scripts/ci-write-runtime.sh
+
+      - name: Terraform init
+        working-directory: ${{ env.TF_DIR }}
+        run: >-
+          terraform init -input=false
+          -backend-config=../../../.runtime/backend.hcl
+          -backend-config="key=${{ inputs.layer }}.tfstate"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: tfplan-${{ inputs.layer }}
+          path: ${{ env.TF_DIR }}
+
+      - name: Apply exactly the saved plan
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          test -f tfplan || { echo "::error::tfplan not found"; exit 1; }
+          terraform apply -input=false -lock-timeout=5m tfplan
