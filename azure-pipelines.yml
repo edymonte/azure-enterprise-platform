@@ -5,7 +5,23 @@ pr: none
 pool:
   vmImage: 'ubuntu-latest'
 
+variables:
+  terraformVersion: '1.12.2'
+
 steps:
+  - bash: |
+      set -euo pipefail
+
+      curl -fsSL \
+        "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip" \
+        -o terraform.zip
+
+      unzip -o terraform.zip
+      sudo install terraform /usr/local/bin/terraform
+
+      terraform version
+    displayName: 'Install Terraform'
+
   - task: AzureCLI@2
     displayName: 'Validate Azure Authentication'
     inputs:
@@ -15,4 +31,4 @@ steps:
       inlineScript: |
         echo "Validating Azure authentication..."
         az account show --output table
-
+        terraform version
