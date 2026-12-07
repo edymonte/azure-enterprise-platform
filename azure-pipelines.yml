@@ -22,13 +22,31 @@ steps:
       terraform version
     displayName: 'Install Terraform'
 
+  
   - task: AzureCLI@2
-    displayName: 'Validate Azure Authentication'
+    displayName: 'Configure Terraform OIDC Authentication'
     inputs:
       azureSubscription: 'sc-azure-terraform-wif'
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
+      addSpnToEnvironment: true
       inlineScript: |
-        echo "Validating Azure authentication..."
-        az account show --output table
+        set -euo pipefail
+
+        export ARM_CLIENT_ID="$servicePrincipalId"
+        export ARM_TENANT_ID="$tenantId"
+        export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+        export ARM_OIDC_TOKEN="$idToken"
+        export ARM_USE_OIDC=true
+        export ARM_USE_AZUREAD=true
+
+        echo "Validating Terraform OIDC configuration..."
+
+        test -n "$ARM_CLIENT_ID"
+        test -n "$ARM_TENANT_ID"
+        test -n "$ARM_SUBSCRIPTION_ID"
+        test -n "$ARM_OIDC_TOKEN"
+
+        echo "OIDC environment variables configured successfully."
+
         terraform version
