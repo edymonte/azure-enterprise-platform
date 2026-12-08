@@ -55,3 +55,7 @@ steps:
         echo "Validating Terraform configuration..."
 
         terraform validate
+        
+        echo "Generating Terraform Plan..."
+
+        terraform plan -input=false -out=tfplan
