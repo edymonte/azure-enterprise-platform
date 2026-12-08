@@ -23,13 +23,15 @@ steps:
     displayName: 'Install Terraform'
 
   
+  
   - task: AzureCLI@2
-    displayName: 'Configure Terraform OIDC Authentication'
+    displayName: 'Terraform Init and Validate'
     inputs:
       azureSubscription: 'sc-azure-terraform-wif'
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
       addSpnToEnvironment: true
+      workingDirectory: '$(Build.SourcesDirectory)/infra/terraform/10-foundation'
       inlineScript: |
         set -euo pipefail
 
@@ -40,13 +42,16 @@ steps:
         export ARM_USE_OIDC=true
         export ARM_USE_AZUREAD=true
 
-        echo "Validating Terraform OIDC configuration..."
+        echo "Initializing Terraform Remote Backend..."
 
-        test -n "$ARM_CLIENT_ID"
-        test -n "$ARM_TENANT_ID"
-        test -n "$ARM_SUBSCRIPTION_ID"
-        test -n "$ARM_OIDC_TOKEN"
+        terraform init -input=false \
+          -backend-config="subscription_id=$ARM_SUBSCRIPTION_ID" \
+          -backend-config="resource_group_name=rg-mfs-tfstate" \
+          -backend-config="storage_account_name=stmfstfstate9qsny" \
+          -backend-config="container_name=tfstate" \
+          -backend-config="key=10-foundation.tfstate" \
+          -backend-config="use_azuread_auth=true"
 
-        echo "OIDC environment variables configured successfully."
+        echo "Validating Terraform configuration..."
 
-        terraform version
+        terraform validate
