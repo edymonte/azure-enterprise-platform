@@ -70,3 +70,10 @@ steps:
       ALERT_EMAIL: $(ALERT_EMAIL)
       NAME_SUFFIX: $(NAME_SUFFIX)
       OPERATOR_IP_RANGES: $(OPERATOR_IP_RANGES)
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Terraform Plan'
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/infra/terraform/10-foundation/tfplan'
+      artifact: 'reviewed-tfplan-10-foundation'
+      publishLocation: 'pipeline'
