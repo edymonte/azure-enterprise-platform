@@ -1,0 +1,79 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  - group: vg-terraform-lab
+
+  - name: terraformVersion
+    value: '1.12.2'
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      curl -fsSL \
+        "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip" \
+        -o terraform.zip
+
+      unzip -o terraform.zip
+      sudo install terraform /usr/local/bin/terraform
+
+      terraform version
+    displayName: 'Install Terraform'
+
+  - task: AzureCLI@2
+    displayName: 'Terraform Init, Validate and Plan'
+    inputs:
+      azureSubscription: 'sc-azure-terraform-wif'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      addSpnToEnvironment: true
+      workingDirectory: '$(Build.SourcesDirectory)'
+      inlineScript: |
+        set -euo pipefail
+
+        export ARM_CLIENT_ID="$servicePrincipalId"
+        export ARM_TENANT_ID="$tenantId"
+        export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+        export ARM_OIDC_TOKEN="$idToken"
+        export ARM_USE_OIDC=true
+        export ARM_USE_AZUREAD=true
+
+        echo "Generating shared runtime configuration..."
+
+        bash scripts/ci-write-runtime.sh
+
+        cd infra/terraform/10-foundation
+
+        echo "Initializing Terraform Remote Backend..."
+
+        terraform init -input=false \
+          -backend-config=../../../.runtime/backend.hcl \
+          -backend-config="key=10-foundation.tfstate"
+
+        echo "Validating Terraform configuration..."
+
+        terraform validate
+
+        echo "Generating Terraform Plan..."
+
+        terraform plan -input=false -no-color \
+          -var-file=../../../.runtime/common.tfvars.json \
+          -out=tfplan
+
+    env:
+      TF_STATE_RG: $(TF_STATE_RG)
+      TF_STATE_SA: $(TF_STATE_SA)
+      ALERT_EMAIL: $(ALERT_EMAIL)
+      NAME_SUFFIX: $(NAME_SUFFIX)
+      OPERATOR_IP_RANGES: $(OPERATOR_IP_RANGES)
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Terraform Plan'
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/infra/terraform/10-foundation/tfplan'
+      artifact: 'reviewed-tfplan-10-foundation'
+      publishLocation: 'pipeline'
