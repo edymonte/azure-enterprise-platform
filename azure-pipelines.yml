@@ -90,8 +90,9 @@ stages:
               artifact: 'reviewed-tfplan-10-foundation'
               publishLocation: 'pipeline'
 
+  
   # ==========================================
-  # STAGE 02 - TERRAFORM APPLY SIMULATION
+  # STAGE 02 - CONTROLLED APPLY SIMULATION
   # ==========================================
   - stage: Apply
     displayName: 'Terraform Apply - Simulation'
@@ -99,30 +100,36 @@ stages:
     condition: succeeded()
 
     jobs:
-      - job: TerraformApply
-        displayName: 'Validate Deployment Artifact'
+      - deployment: TerraformApply
+        displayName: 'Controlled Terraform Deployment'
+        environment: 'lab'
 
-        steps:
-          - checkout: none
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: none
 
-          - task: DownloadPipelineArtifact@2
-            displayName: 'Download Terraform Plan'
-            inputs:
-              buildType: 'current'
-              artifactName: 'reviewed-tfplan-10-foundation'
-              targetPath: '$(Pipeline.Workspace)/terraform-plan'
+                - download: none
 
-          - bash: |
-              set -euo pipefail
+                - task: DownloadPipelineArtifact@2
+                  displayName: 'Download Terraform Plan'
+                  inputs:
+                    buildType: 'current'
+                    artifactName: 'reviewed-tfplan-10-foundation'
+                    targetPath: '$(Pipeline.Workspace)/terraform-plan'
 
-              PLAN_FILE="$(Pipeline.Workspace)/terraform-plan/tfplan"
+                - bash: |
+                    set -euo pipefail
 
-              echo "Validating downloaded Terraform Plan..."
+                    PLAN_FILE="$(Pipeline.Workspace)/terraform-plan/tfplan"
 
-              test -s "$PLAN_FILE"
+                    echo "Validating downloaded Terraform Plan..."
 
-              echo "Terraform Plan artifact successfully validated."
-              echo "Deployment simulation completed."
-              echo "No infrastructure changes were applied."
+                    test -s "$PLAN_FILE"
 
-            displayName: 'Simulate Terraform Apply'
+                    echo "Terraform Plan artifact successfully validated."
+                    echo "Controlled deployment simulation completed."
+                    echo "No infrastructure changes were applied."
+
+                  displayName: 'Simulate Terraform Apply'
