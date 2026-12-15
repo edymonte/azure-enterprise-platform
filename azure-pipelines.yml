@@ -1,3 +1,4 @@
+
 trigger: none
 pr: none
 
@@ -10,70 +11,118 @@ variables:
   - name: terraformVersion
     value: '1.12.2'
 
-steps:
-  - bash: |
-      set -euo pipefail
+stages:
+  # ==========================================
+  # STAGE 01 - TERRAFORM PLAN
+  # ==========================================
+  - stage: Plan
+    displayName: 'Terraform Plan'
 
-      curl -fsSL \
-        "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip" \
-        -o terraform.zip
+    jobs:
+      - job: TerraformPlan
+        displayName: 'Generate Terraform Plan'
 
-      unzip -o terraform.zip
-      sudo install terraform /usr/local/bin/terraform
+        steps:
+          - bash: |
+              set -euo pipefail
 
-      terraform version
-    displayName: 'Install Terraform'
+              curl -fsSL \
+                "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip" \
+                -o terraform.zip
 
-  - task: AzureCLI@2
-    displayName: 'Terraform Init, Validate and Plan'
-    inputs:
-      azureSubscription: 'sc-azure-terraform-wif'
-      scriptType: 'bash'
-      scriptLocation: 'inlineScript'
-      addSpnToEnvironment: true
-      workingDirectory: '$(Build.SourcesDirectory)'
-      inlineScript: |
-        set -euo pipefail
+              unzip -o terraform.zip
+              sudo install terraform /usr/local/bin/terraform
 
-        export ARM_CLIENT_ID="$servicePrincipalId"
-        export ARM_TENANT_ID="$tenantId"
-        export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
-        export ARM_OIDC_TOKEN="$idToken"
-        export ARM_USE_OIDC=true
-        export ARM_USE_AZUREAD=true
+              terraform version
+            displayName: 'Install Terraform'
 
-        echo "Generating shared runtime configuration..."
+          - task: AzureCLI@2
+            displayName: 'Terraform Init, Validate and Plan'
+            inputs:
+              azureSubscription: 'sc-azure-terraform-wif'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              addSpnToEnvironment: true
+              workingDirectory: '$(Build.SourcesDirectory)'
+              inlineScript: |
+                set -euo pipefail
 
-        bash scripts/ci-write-runtime.sh
+                export ARM_CLIENT_ID="$servicePrincipalId"
+                export ARM_TENANT_ID="$tenantId"
+                export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+                export ARM_OIDC_TOKEN="$idToken"
+                export ARM_USE_OIDC=true
+                export ARM_USE_AZUREAD=true
 
-        cd infra/terraform/10-foundation
+                echo "Generating shared runtime configuration..."
 
-        echo "Initializing Terraform Remote Backend..."
+                bash scripts/ci-write-runtime.sh
 
-        terraform init -input=false \
-          -backend-config=../../../.runtime/backend.hcl \
-          -backend-config="key=10-foundation.tfstate"
+                cd infra/terraform/10-foundation
 
-        echo "Validating Terraform configuration..."
+                echo "Initializing Terraform Remote Backend..."
 
-        terraform validate
+                terraform init -input=false \
+                  -backend-config=../../../.runtime/backend.hcl \
+                  -backend-config="key=10-foundation.tfstate"
 
-        echo "Generating Terraform Plan..."
+                echo "Validating Terraform configuration..."
 
-        terraform plan -input=false -no-color \
-          -var-file=../../../.runtime/common.tfvars.json \
-          -out=tfplan
+                terraform validate
 
-    env:
-      TF_STATE_RG: $(TF_STATE_RG)
-      TF_STATE_SA: $(TF_STATE_SA)
-      ALERT_EMAIL: $(ALERT_EMAIL)
-      NAME_SUFFIX: $(NAME_SUFFIX)
-      OPERATOR_IP_RANGES: $(OPERATOR_IP_RANGES)
+                echo "Generating Terraform Plan..."
 
-  - task: PublishPipelineArtifact@1
-    displayName: 'Publish Terraform Plan'
-    inputs:
-      targetPath: '$(Build.SourcesDirectory)/infra/terraform/10-foundation/tfplan'
-      artifact: 'reviewed-tfplan-10-foundation'
-      publishLocation: 'pipeline'
+                terraform plan -input=false -no-color \
+                  -var-file=../../../.runtime/common.tfvars.json \
+                  -out=tfplan
+
+            env:
+              TF_STATE_RG: $(TF_STATE_RG)
+              TF_STATE_SA: $(TF_STATE_SA)
+              ALERT_EMAIL: $(ALERT_EMAIL)
+              NAME_SUFFIX: $(NAME_SUFFIX)
+              OPERATOR_IP_RANGES: $(OPERATOR_IP_RANGES)
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish Terraform Plan'
+            inputs:
+              targetPath: '$(Build.SourcesDirectory)/infra/terraform/10-foundation/tfplan'
+              artifact: 'reviewed-tfplan-10-foundation'
+              publishLocation: 'pipeline'
+
+  # ==========================================
+  # STAGE 02 - TERRAFORM APPLY SIMULATION
+  # ==========================================
+  - stage: Apply
+    displayName: 'Terraform Apply - Simulation'
+    dependsOn: Plan
+    condition: succeeded()
+
+    jobs:
+      - job: TerraformApply
+        displayName: 'Validate Deployment Artifact'
+
+        steps:
+          - checkout: none
+
+          - task: DownloadPipelineArtifact@2
+            displayName: 'Download Terraform Plan'
+            inputs:
+              buildType: 'current'
+              artifactName: 'reviewed-tfplan-10-foundation'
+              targetPath: '$(Pipeline.Workspace)/terraform-plan'
+
+          - bash: |
+              set -euo pipefail
+
+              PLAN_FILE="$(Pipeline.Workspace)/terraform-plan/tfplan"
+
+              echo "Validating downloaded Terraform Plan..."
+
+              test -s "$PLAN_FILE"
+
+              echo "Terraform Plan artifact successfully validated."
+              echo "Deployment simulation completed."
+              echo "No infrastructure changes were applied."
+
+            displayName: 'Simulate Terraform Apply'
