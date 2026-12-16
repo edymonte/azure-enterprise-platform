@@ -2,13 +2,23 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R6-integracao-github-ado.md), blob 251f3e099d7d4500a4834a45753a001ea5b127ff. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Planejado: não presumir execução pessoal ou recursos ativos.
 
-## Mapa mental
+## Arquitetura visual
 
-![R6 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R6-mapa-mental.svg)
+![R6 arquitetura](assets/R6-architecture.svg)
+
+**Como ler:** Feature branch / PR → CI quality gate → ACR → GitOps PR. As setas representam a sequência lógica de revisão, não necessariamente tráfego.
+
+**Roteiro de inspeção:** GitHub Actions ou ADO Pipelines → runs; ACR → Repositories; GitOps → PR.
+
+**Decisão técnica:** Construir uma vez, promover o mesmo artefato; GitOps faz CD.
+
+O diagrama é didático; use os comandos e checkpoints abaixo para verificar o ambiente.
 
 ## Fluxo de decisões
 
-![R6 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R6-fluxo-decisoes.svg)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R6-fluxo-decisoes.svg)
+
+O fluxo local abaixo permanece disponível sem depender da imagem externa.
 
 ## Sequência de prática
 
