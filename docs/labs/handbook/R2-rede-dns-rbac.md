@@ -2,13 +2,23 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R2-rede-dns-rbac.md), blob 40774499df8535e006853bf50cbe49451e0d7bbb. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Reforço já percorrido na jornada; repetir para autonomia.
 
-## Mapa mental
+## Arquitetura visual
 
-![R2 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R2-mapa-mental.png)
+![R2 arquitetura](assets/R2-architecture.svg)
+
+**Como ler:** Hub VNet → Spoke VNet → Private Endpoint → Storage / serviço PaaS. As setas representam a sequência lógica de revisão, não necessariamente tráfego.
+
+**Roteiro de inspeção:** Virtual networks → Peerings; NSG → Inbound rules; Private DNS zones → Virtual network links.
+
+**Decisão técnica:** Private DNS: vincular VNets necessárias; RBAC não substitui rede.
+
+O diagrama é didático; use os comandos e checkpoints abaixo para verificar o ambiente.
 
 ## Fluxo de decisões
 
-![R2 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R2-fluxo-decisoes.png)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R2-fluxo-decisoes.png)
+
+O fluxo local abaixo permanece disponível sem depender da imagem externa.
 
 ## Sequência de prática
 
