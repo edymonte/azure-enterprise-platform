@@ -60,6 +60,10 @@ portal/            local tooling: progress tracking and read-only environment ch
 
 ## Documentation
 
+- [Enterprise Platform Engineering — Visual Handbook R1–R8](docs/labs/handbook/README.md)
+
+- [R5 — Azure DevOps / Terraform End-to-End Handbook](docs/labs/R5-azure-devops-e2e-handbook.md)
+
 - [E2E feature flow: feature branch to production](docs/E2E-FEATURE-FLOW.md)
 - [How it works](docs/HOW-IT-WORKS.md) · [Costs and limits](docs/costs.md) · [Runbook](docs/runbook.md)
 - [Game days](docs/game-days.md) · [Architecture decision records](docs/decisions/)
