@@ -2,13 +2,23 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R4-github-actions.md), blob a73b022c009e1c9eb5e8daa0180c819f9dae89e6. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Reforço já percorrido na jornada; repetir para autonomia.
 
-## Mapa mental
+## Arquitetura visual
 
-![R4 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R4-mapa-mental.png)
+![R4 arquitetura](assets/R4-architecture.svg)
+
+**Como ler:** GitHub workflow → Microsoft Entra → Terraform Plan → Apply job. As setas representam a sequência lógica de revisão, não necessariamente tráfego.
+
+**Roteiro de inspeção:** GitHub → Actions / Settings → Environments; Entra → App registrations → Federated credentials.
+
+**Decisão técnica:** Apply exige nova autenticação no job; não confundir aprovação com RBAC.
+
+O diagrama é didático; use os comandos e checkpoints abaixo para verificar o ambiente.
 
 ## Fluxo de decisões
 
-![R4 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R4-fluxo-decisoes.png)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R4-fluxo-decisoes.png)
+
+O fluxo local abaixo permanece disponível sem depender da imagem externa.
 
 ## Sequência de prática
 
