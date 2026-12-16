@@ -2,13 +2,23 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R5-azure-devops-pipelines.md), blob 0150b581825e95fa68e8b9cd18b5977914118f96. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Em andamento: consulte o Handbook atualizado de R5; Apply real pendente.
 
-## Mapa mental
+## Arquitetura visual
 
-![R5 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R5-mapa-mental.svg)
+![R5 arquitetura](assets/R5-architecture.svg)
+
+**Como ler:** AzureCLI@2 + WIF → Plan stage → Environment lab → Deployment job. As setas representam a sequência lógica de revisão, não necessariamente tráfego.
+
+**Roteiro de inspeção:** ADO → Service connections / Library / Pipelines / Environments → Approvals and checks.
+
+**Decisão técnica:** Rejeição bloqueia deployment; Apply real pendente; identidade separada é melhoria.
+
+O diagrama é didático; use os comandos e checkpoints abaixo para verificar o ambiente.
 
 ## Fluxo de decisões
 
-![R5 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R5-fluxo-decisoes.svg)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R5-fluxo-decisoes.svg)
+
+O fluxo local abaixo permanece disponível sem depender da imagem externa.
 
 ## Sequência de prática
 
