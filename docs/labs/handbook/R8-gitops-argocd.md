@@ -2,13 +2,15 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R8-gitops-argocd.md), blob 38e9b823593d0d8134e37a6d8653de40ab1adbed. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Planejado: não presumir execução pessoal ou recursos ativos.
 
-## Mapa mental
+## Arquitetura visual
 
-![R8 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R8-mapa-mental.svg)
+![R8 arquitetura](assets/R8-architecture.svg)
+
+**Roteiro de inspeção:** Argo CD → Applications → Sync / Health; Git → histórico.
 
 ## Fluxo de decisões
 
-![R8 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R8-fluxo-decisoes.svg)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R8-fluxo-decisoes.svg)
 
 ## Sequência de prática
 
