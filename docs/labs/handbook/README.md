@@ -24,3 +24,16 @@ Guia integrado de estudo, prática e entrevistas. Comece pelo mapa mental, faça
 - [Docker e ACR](https://github.com/edymonte/az400-reforcos/blob/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/R6-docker-acr-entrega-containerizada.md)
 
 Imagens são referências didáticas externas fixadas a um commit do repositório de reforços, não screenshots atuais. A renderização externa depende de acesso ao repositório de origem. Nenhuma configuração de Azure, pipeline ou portal foi alterada.
+
+## V2 — Diagramas locais
+
+- [R1 — arquitetura SVG](assets/R1-architecture.svg)
+- [R2 — arquitetura SVG](assets/R2-architecture.svg)
+- [R3 — arquitetura SVG](assets/R3-architecture.svg)
+- [R4 — arquitetura SVG](assets/R4-architecture.svg)
+- [R5 — arquitetura SVG](assets/R5-architecture.svg)
+- [R6 — arquitetura SVG](assets/R6-architecture.svg)
+- [R7 — arquitetura SVG](assets/R7-architecture.svg)
+- [R8 — arquitetura SVG](assets/R8-architecture.svg)
+
+Diagramas principais locais; referências históricas externas continuam opcionais. Capturas reais e validação visual individual pendentes.
