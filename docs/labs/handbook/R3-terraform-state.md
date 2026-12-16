@@ -2,13 +2,23 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R3-terraform-state.md), blob daa51e49951c6830a461807d9d817dff4a2438eb. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Reforço já percorrido na jornada; repetir para autonomia.
 
-## Mapa mental
+## Arquitetura visual
 
-![R3 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R3-mapa-mental.png)
+![R3 arquitetura](assets/R3-architecture.svg)
+
+**Como ler:** Terraform CLI → Azure Blob → Blob versions → Azure resources. As setas representam a sequência lógica de revisão, não necessariamente tráfego.
+
+**Roteiro de inspeção:** Storage accounts → Configuration / Data protection / Containers.
+
+**Decisão técnica:** Fluxo de revisão, não restauração automática; state restaurado não restaura recursos.
+
+O diagrama é didático; use os comandos e checkpoints abaixo para verificar o ambiente.
 
 ## Fluxo de decisões
 
-![R3 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R3-fluxo-decisoes.png)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R3-fluxo-decisoes.png)
+
+O fluxo local abaixo permanece disponível sem depender da imagem externa.
 
 ## Sequência de prática
 
