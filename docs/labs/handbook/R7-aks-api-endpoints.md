@@ -2,13 +2,15 @@
 
 > Fonte técnica: [guia original](https://github.com/edymonte/az400-reforcos/blob/main/relatorios/guia-sprint/R7-aks-api-endpoints.md), blob 7e128e4505061bd2fdff21932c34aa60b9e4e62d. Material histórico preservado abaixo; outputs, assinatura, storage e agenda antigos não são evidência atual. Planejado: não presumir execução pessoal ou recursos ativos.
 
-## Mapa mental
+## Arquitetura visual
 
-![R7 mapa mental](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R7-mapa-mental.svg)
+![R7 arquitetura](assets/R7-architecture.svg)
+
+**Roteiro de inspeção:** AKS → Workloads / Services and ingresses; kubectl get endpointslices.
 
 ## Fluxo de decisões
 
-![R7 fluxo de decisões](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R7-fluxo-decisoes.svg)
+[Mapa histórico complementar](https://raw.githubusercontent.com/edymonte/az400-reforcos/2c186569d22f2a2ded994987f9089cd8c418cbcd/relatorios/guia-visual/assets/maps/R7-fluxo-decisoes.svg)
 
 ## Sequência de prática
 
