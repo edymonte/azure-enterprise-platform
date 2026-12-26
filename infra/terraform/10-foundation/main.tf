@@ -194,15 +194,33 @@ resource "azurerm_monitor_workspace" "prometheus" {
   tags                = local.tags
 }
 
-resource "azurerm_monitor_action_group" "platform" {
+# Cost and alerting resources sit outside the hub so that deleting the hub
+# resource group does not take them with it.
+resource "azurerm_resource_group" "cost" {
+  name     = "rg-${var.org}-cost-${var.environment}"
+  location = var.location
+  tags     = local.tags
+}
+
+resource "azurerm_monitor_action_group" "cost" {
   name                = "ag-${var.org}-platform-${var.environment}"
-  resource_group_name = azurerm_resource_group.hub.name
+  resource_group_name = azurerm_resource_group.cost.name
   short_name          = "platform"
 
   email_receiver {
     name                    = "platform-oncall"
     email_address           = var.alert_email
     use_common_alert_schema = true
+  }
+
+  dynamic "email_receiver" {
+    for_each = var.alert_email_secondary == "" ? [] : [var.alert_email_secondary]
+
+    content {
+      name                    = "budget-gmail"
+      email_address           = email_receiver.value
+      use_common_alert_schema = true
+    }
   }
 
   tags = local.tags
