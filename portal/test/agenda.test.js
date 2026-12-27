@@ -206,7 +206,10 @@ test('agenda: a platform session the learner closed is skipped', () => {
   assert.equal(a.today.items[0].id, 'C003');
 });
 
-test('self done over HTTP: mark, visit, undo, and the agenda follows', async (t) => {
+// The server reads the real clock to decide what "today" is, so these tests freeze
+// Date: otherwise the result depends on the day of the week the suite runs on.
+async function selfDoneOverHttp(t, now) {
+  t.mock.timers.enable({ apis: ['Date'], now });
   const { root } = gitRepo({ 'README.md': 'x\n' });
   const port = 20000 + Math.floor(Math.random() * 20000);
   const app = createApp({ ...loadConfig({ PORTAL_REPO_ROOT: root, PORTAL_DATA_DIR: tempDir(), PORTAL_PORT: String(port) }) });
@@ -222,7 +225,14 @@ test('self done over HTTP: mark, visit, undo, and the agenda follows', async (t)
     if (body !== undefined) req.write(JSON.stringify(body));
     req.end();
   });
+  return call;
+}
+
+test('self done over HTTP: mark, visit, undo, and the agenda follows (weekday)', async (t) => {
+  const call = await selfDoneOverHttp(t, new Date(2026, 11, 2, 12)); // a Wednesday
   const first = (await call('GET', '/api/state')).json;
+  assert.equal(first.agenda.today.date, '2026-12-02');
+  assert.equal(first.agenda.today.rest, false);
   assert.equal(first.agenda.today.items[0].id, 'R1');
   assert.deepEqual(first.selfDone, {});
   assert.equal((await call('POST', '/api/self-done', { kind: 'sprint', id: 'R1', action: 'done' })).status, 200);
@@ -236,4 +246,21 @@ test('self done over HTTP: mark, visit, undo, and the agenda follows', async (t)
   assert.equal((await call('POST', '/api/self-done', { kind: 'sprint', id: 'R1', action: 'undo' })).status, 200);
   assert.equal((await call('GET', '/api/state')).json.selfDone['sprint:R1'].done, false);
   assert.equal((await call('POST', '/api/self-done', { kind: 'sprint', id: 'R77', action: 'done' })).status, 400);
+});
+
+test('self done over HTTP: on a Sunday the mark is recorded and the day stays a rest day', async (t) => {
+  const call = await selfDoneOverHttp(t, new Date(2026, 11, 6, 12)); // a Sunday
+  const first = (await call('GET', '/api/state')).json;
+  assert.equal(first.agenda.today.date, '2026-12-06');
+  assert.equal(first.agenda.today.rest, true);
+  assert.deepEqual(first.agenda.today.items, []);
+  assert.equal(first.agenda.next, null);
+  assert.equal((await call('POST', '/api/self-done', { kind: 'sprint', id: 'R1', action: 'done' })).status, 200);
+  const s = (await call('GET', '/api/state')).json;
+  assert.equal(s.selfDone['sprint:R1'].done, true);
+  assert.equal(s.agenda.completed[0].id, 'R1');
+  // What the learner did anyway is shown as done, but no open work is suggested.
+  assert.equal(s.agenda.today.rest, true);
+  assert.deepEqual(s.agenda.today.items.map((i) => [i.id, i.done]), [['R1', true]]);
+  assert.equal(s.agenda.next, null);
 });
