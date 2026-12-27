@@ -214,11 +214,12 @@ resource "azurerm_monitor_action_group" "cost" {
   }
 
   dynamic "email_receiver" {
-    for_each = var.alert_email_secondary == "" ? [] : [var.alert_email_secondary]
+    # for_each rejects sensitive values, so only the emptiness test is unwrapped.
+    for_each = nonsensitive(var.alert_email_secondary == "") ? [] : [1]
 
     content {
       name                    = "budget-gmail"
-      email_address           = email_receiver.value
+      email_address           = var.alert_email_secondary
       use_common_alert_schema = true
     }
   }
