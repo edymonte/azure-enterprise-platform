@@ -4,6 +4,7 @@
   "alertEmail": "you@example.com",
   "operatorIpRanges": ["203.0.113.10/32"],
   "githubRepository": "edymonte/azure-enterprise-platform",
+  "githubSubjectPrefix": "",
   "publicDnsZoneName": "edymonte.com.br",
   "monthlyBudgetAmount": 120,
   "budgetContactEmails": ["you@example.com", "you@work.example.com"],

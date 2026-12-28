@@ -34,10 +34,12 @@ locals {
     "Security Admin",
   ]
 
+  github_subject_prefix = var.github_subject_prefix != "" ? var.github_subject_prefix : "repo:${var.github_repository}"
+
   github_subjects = {
-    pull-request = "repo:${var.github_repository}:pull_request"
-    main-branch  = "repo:${var.github_repository}:ref:refs/heads/main"
-    env-lab      = "repo:${var.github_repository}:environment:lab"
+    pull-request = "${local.github_subject_prefix}:pull_request"
+    main-branch  = "${local.github_subject_prefix}:ref:refs/heads/main"
+    env-lab      = "${local.github_subject_prefix}:environment:lab"
   }
 
   pipelines = merge(
