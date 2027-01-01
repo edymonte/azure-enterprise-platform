@@ -1,5 +1,7 @@
 # Learning path — what this lab trains, in what order
 
+> **Current learner priority — December 27, 2026:** complete the three R1–R8 passes (understand, guided execution, independent reconstruction) first. [Optional R9–R11 advanced reference](optional-advanced-platform-engineering.md) and [application instrumentation](optional-application-instrumentation.md) are available on demand only. No new schedule, required activity, checker or progress entry; no infrastructure deployment. The existing portal catalog remains unchanged.
+
 This page maps the whole journey through this repository: the order of work, what each step **reinforces** (skills an experienced DevOps engineer already has) and what it **adds** (new skills), plus the evidence that proves each step.
 
 - **Reinforced** = Azure DevOps / GitHub Actions pipelines, Terraform, day-to-day Azure, monitoring tools. You use them here at production depth.
