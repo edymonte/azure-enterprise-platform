@@ -5,6 +5,9 @@ set -euo pipefail
 
 : "${ARM_SUBSCRIPTION_ID:?}" "${TF_STATE_RG:?}" "${TF_STATE_SA:?}" "${ALERT_EMAIL:?}" "${NAME_SUFFIX:?}"
 OPERATOR_IP_RANGES="${OPERATOR_IP_RANGES:-[]}"   # JSON array, e.g. ["203.0.113.10/32"]
+# Optional. Azure DevOps leaves an undefined variable as the literal "$(NAME)".
+ALERT_EMAIL_SECONDARY="${ALERT_EMAIL_SECONDARY:-}"
+[[ "$ALERT_EMAIL_SECONDARY" == '$('* ]] && ALERT_EMAIL_SECONDARY=""
 
 mkdir -p .runtime
 cat > .runtime/backend.hcl <<EOF
@@ -20,6 +23,7 @@ cat > .runtime/common.tfvars.json <<EOF
 {
   "subscription_id": "${ARM_SUBSCRIPTION_ID}",
   "alert_email": "${ALERT_EMAIL}",
+  "alert_email_secondary": "${ALERT_EMAIL_SECONDARY}",
   "operator_ip_ranges": ${OPERATOR_IP_RANGES},
   "state_resource_group_name": "${TF_STATE_RG}",
   "state_storage_account_name": "${TF_STATE_SA}",

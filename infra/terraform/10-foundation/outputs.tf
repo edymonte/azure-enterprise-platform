@@ -35,7 +35,7 @@ output "monitor_workspace_id" {
 }
 
 output "action_group_id" {
-  value = azurerm_monitor_action_group.platform.id
+  value = azurerm_monitor_action_group.cost.id
 }
 
 output "operator_ip_ranges" {

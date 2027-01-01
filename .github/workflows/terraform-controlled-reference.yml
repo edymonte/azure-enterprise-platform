@@ -66,6 +66,7 @@ jobs:
           TF_STATE_RG: ${{ vars.TF_STATE_RG }}
           TF_STATE_SA: ${{ vars.TF_STATE_SA }}
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          ALERT_EMAIL_SECONDARY: ${{ secrets.ALERT_EMAIL_SECONDARY }}
           NAME_SUFFIX: ${{ vars.NAME_SUFFIX }}
         run: |
           set -euo pipefail
@@ -76,6 +77,7 @@ jobs:
           TF_STATE_RG: ${{ vars.TF_STATE_RG }}
           TF_STATE_SA: ${{ vars.TF_STATE_SA }}
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          ALERT_EMAIL_SECONDARY: ${{ secrets.ALERT_EMAIL_SECONDARY }}
           OPERATOR_IP_RANGES: ${{ vars.OPERATOR_IP_RANGES }}
           NAME_SUFFIX: ${{ vars.NAME_SUFFIX }}
         run: ./scripts/ci-write-runtime.sh
@@ -126,6 +128,7 @@ jobs:
           TF_STATE_RG: ${{ vars.TF_STATE_RG }}
           TF_STATE_SA: ${{ vars.TF_STATE_SA }}
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          ALERT_EMAIL_SECONDARY: ${{ secrets.ALERT_EMAIL_SECONDARY }}
           OPERATOR_IP_RANGES: ${{ vars.OPERATOR_IP_RANGES }}
           NAME_SUFFIX: ${{ vars.NAME_SUFFIX }}
         run: ./scripts/ci-write-runtime.sh

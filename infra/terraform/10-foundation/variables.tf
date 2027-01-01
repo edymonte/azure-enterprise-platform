@@ -21,6 +21,13 @@ variable "alert_email" {
   type = string
 }
 
+variable "alert_email_secondary" {
+  description = "Optional second inbox for the action group. Empty means a single receiver."
+  type        = string
+  default     = ""
+  sensitive   = true # keeps the address out of plan output and PR comments
+}
+
 variable "hub_cidr" {
   type    = string
   default = "10.50.0.0/16"

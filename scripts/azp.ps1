@@ -163,6 +163,7 @@ use_azuread_auth     = true
     subscription_id              = $s.subscriptionId
     location                     = $s.location
     alert_email                  = $s.alertEmail
+    alert_email_secondary        = "$($s.PSObject.Properties['alertEmailSecondary'].Value)"
     operator_ip_ranges           = @($s.operatorIpRanges)
     github_repository            = $s.githubRepository
     state_resource_group_name    = $o.state_resource_group_name.value
